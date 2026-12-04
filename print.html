@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -402,6 +401,207 @@ select:focus, input:focus {
         <input id="number" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="مثلاً: 100">
 
         <div class="result">
+            <div class="row">
+                <span>عدد الصفحات</span>
+                <span class="value" id="pagesResult">0</span>
+            </div>
+            <div class="row">
+                <span>عدد الأوراق</span>
+                <span class="value" id="papersResult">0</span>
+            </div>
+            <div class="row">
+                <span>التسعيرة المطبقة</span>
+                <span class="value" id="discountResult">-</span>
+            </div>
+            <div class="row">
+                <span>عدد المجموعات</span>
+                <span class="value" id="groupsResult">0</span>
+            </div>
+
+            <div class="price-box">
+                <div class="price-title">السعر النهائي</div>
+                <div class="price" id="priceContainer">
+                    <span id="priceResult">0</span> دينار
+                </div>
+            </div>
+        </div>
+
+        <a href="https://t.me/KRS50" target="_blank" class="telegram-btn" id="telegramBtn">
+            <i class="fab fa-telegram-plane"></i>
+            تواصل معي عبر تلجرام
+        </a>
+
+        <div class="notes-box">
+            <div class="notes-title">📌 ملاحظات هامة</div>
+            <ul class="notes-list">
+                <li>📚 يتوفر طباعة ملازم، كتب، وملفات بكافة أنواعها.</li>
+                <li>🎨 الطباعة (ملون + عادي) حسب اختيارك.</li>
+                <li>✨ طباعة بجودة عالية وواضحة جداً.</li>
+                <li>📒 الملفات من 40 ورقة وفوق (جلاد + كبس) للحفاظ على نظافة الورق، والملفات الصغيرة (كبس فقط).</li>
+                <li>🎁 خصم خاص ومميز للكتب من 90 ورقة فما فوق %.</li>
+                <li>🌸 أسعار مناسبة ومخفضة خاصة بالطلاب.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="footer">KRAR PRINTING © 2026</div>
+</div>
+
+<script>
+const snowContainer = document.getElementById("snowContainer");
+let spawnRate = 900;
+let timeElapsed = 0;
+
+function createSnowflake() {
+    const snowflake = document.createElement("div");
+    snowflake.classList.add("snowflake");
+    snowflake.innerHTML = "*";
+    snowflake.style.left = Math.random() * 100 + "vw";
+    
+    let duration = 6 + Math.random() * 5;
+    snowflake.style.animationDuration = duration + "s";
+    
+    let size = 10 + Math.random() * 8;
+    snowflake.style.fontSize = size + "px";
+    snowflake.style.opacity = 0.4 + Math.random() * 0.4;
+    
+    snowContainer.appendChild(snowflake);
+
+    setTimeout(() => {
+        snowflake.remove();
+    }, duration * 1000);
+}
+
+let snowInterval = setInterval(createSnowflake, spawnRate);
+
+setInterval(() => {
+    timeElapsed += 10;
+    if (spawnRate > 250) {
+        spawnRate -= 120;
+        clearInterval(snowInterval);
+        snowInterval = setInterval(createSnowflake, spawnRate);
+    }
+}, 10000);
+
+document.getElementById("telegramBtn").addEventListener("click", function(e) {
+    this.classList.remove("clicked");
+    void this.offsetWidth; 
+    this.classList.add("clicked");
+});
+
+const discounts = [
+    { min: 1, max: 10, papersPerGroup: 2, price: 250 },
+    { min: 11, max: 30, papersPerGroup: 3, price: 250 },
+    { min: 31, max: 70, papersPerGroup: 4, price: 250 },
+    { min: 71, max: 99, papersPerGroup: 5, price: 250 },
+    { min: 100, max: 175, papersPerGroup: 6, price: 250 }
+];
+
+const type = document.getElementById("type");
+const number = document.getElementById("number");
+const pagesResult = document.getElementById("pagesResult");
+const papersResult = document.getElementById("papersResult");
+const discountResult = document.getElementById("discountResult");
+const groupsResult = document.getElementById("groupsResult");
+const priceContainer = document.getElementById("priceContainer");
+
+function parseArabicNumber(str) {
+    if (!str) return 0;
+    const normalized = String(str)
+        .replace(/[٠١٢٣٤٥٦٧٨٩]/g, d => d.charCodeAt(0) - 1632)
+        .replace(/[۰۱۲۳۴۵۶۷۸۹]/g, d => d.charCodeAt(0) - 1776);
+    return parseFloat(normalized) || 0;
+}
+
+type.addEventListener("change", calculate);
+
+['input', 'keyup', 'change', 'paste'].forEach(evt => {
+    number.addEventListener(evt, function() {
+        number.classList.remove("input-shake");
+        void number.offsetWidth;
+        number.classList.add("input-shake");
+        calculate();
+    });
+});
+
+function calculate() {
+    const rawValue = number.value;
+    const input = parseArabicNumber(rawValue);
+
+    if (!input || input <= 0) {
+        pagesResult.textContent = "0";
+        papersResult.textContent = "0";
+        discountResult.textContent = "-";
+        groupsResult.textContent = "0";
+        priceContainer.innerHTML = '<span id="priceResult">0</span> دينار';
+
+        pagesResult.classList.remove("active");
+        papersResult.classList.remove("active");
+        discountResult.classList.remove("active");
+        groupsResult.classList.remove("active");
+        return;
+    }
+
+    let pages, papers;
+
+    if (type.value === "pages") {
+        pages = Math.ceil(input);
+        papers = Math.ceil(pages / 2);
+    } else {
+        papers = Math.ceil(input);
+        pages = papers * 2;
+    }
+
+    pagesResult.textContent = pages.toLocaleString();
+    papersResult.textContent = papers.toLocaleString();
+
+    if (papers > 175) {
+        discountResult.textContent = "تجاوز الحد الأقصى (175 ورقة)";
+        groupsResult.textContent = "-";
+        priceContainer.innerHTML = "غير متوفر حالياً";
+        
+        pagesResult.classList.add("active");
+        papersResult.classList.add("active");
+        discountResult.classList.add("active");
+        groupsResult.classList.add("active");
+        return;
+    }
+
+    let discount = null;
+    for (let i = 0; i < discounts.length; i++) {
+        if (papers >= discounts[i].min && papers <= discounts[i].max) {
+            discount = discounts[i];
+            break;
+        }
+    }
+
+    if (!discount) {
+        discountResult.textContent = "غير مشمول";
+        groupsResult.textContent = "-";
+        priceContainer.innerHTML = "غير متوفر حالياً";
+        pagesResult.classList.add("active");
+        papersResult.classList.add("active");
+        discountResult.classList.add("active");
+        groupsResult.classList.add("active");
+        return;
+    }
+
+    const groups = Math.ceil(papers / discount.papersPerGroup);
+    const total = groups * discount.price;
+
+    discountResult.textContent = `كل ${discount.papersPerGroup} بـ ${discount.price} د.ع`;
+    groupsResult.textContent = groups.toLocaleString();
+    priceContainer.innerHTML = `<span id="priceResult">${total.toLocaleString()}</span> دينار`;
+
+    pagesResult.classList.add("active");
+    papersResult.classList.add("active");
+    discountResult.classList.add("active");
+    groupsResult.classList.add("active");
+}
+</script>
+
+</body>
+</html>lass="result">
             <div class="row">
                 <span>عدد الصفحات</span>
                 <span class="value" id="pagesResult">0</span>
